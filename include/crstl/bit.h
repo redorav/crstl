@@ -382,6 +382,8 @@ crstl_module_export namespace crstl
 	template<typename ToT, typename FromT>
 	union cast_union
 	{
+		cast_union(const FromT* from) : from(from) {}
+
 		const FromT* from;
 		ToT* to;
 	};
@@ -395,9 +397,7 @@ crstl_module_export namespace crstl
 #if CRSTL_CPPVERSION >= CRSTL_CPP20
 		return __builtin_bit_cast(ToT, x);
 #else
-		cast_union<ToT, FromT> cu;
-		cu.from = &x;
-		return *cu.to;
+		return *cast_union<ToT, FromT>(&x).to;
 #endif
 	}
 
