@@ -388,7 +388,7 @@ crstl_module_export namespace crstl
 
 	template<typename ToT, typename FromT>
 	crstl_nodiscard
-	crstl_constexpr14 inline ToT bitcast(const FromT& x)
+	crstl_constexpr14 inline ToT bit_cast(const FromT& x)
 	{
 		static_assert(sizeof(ToT) == sizeof(FromT), "Size must be equal");
 

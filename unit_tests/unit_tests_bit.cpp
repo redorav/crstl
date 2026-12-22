@@ -156,9 +156,9 @@ void RunUnitTestsBit()
 
 	// bitcast
 
-	uint32_t bitop_bcfu = crstl::bitcast<uint32_t>(2.0f);
+	uint32_t bitop_bcfu = crstl::bit_cast<uint32_t>(2.0f);
 	crstl_check(bitop_bcfu == 1073741824);
 
-	float bitop_bcuf = crstl::bitcast<float>(1073741824);
+	float bitop_bcuf = crstl::bit_cast<float>(1073741824);
 	crstl_check(bitop_bcuf == 2.0f);
 }
