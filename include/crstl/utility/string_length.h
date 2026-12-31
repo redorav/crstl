@@ -6,11 +6,11 @@
 
 #include "crstl/crstldef.h"
 
-#if defined(crstl_has_builtin) && crstl_has_builtin(__builtin_wcslen)
+#if crstl_has_builtin(__builtin_wcslen) || (defined(CRSTL_MSVC_VERSION) && CRSTL_MSVC_VERSION >= CRSTL_MSVC_2019_168)
 #define CRSTL_BUILTIN_WCSLEN
 #endif
 
-#if defined(crstl_has_builtin) && crstl_has_builtin(__builtin_strlen)
+#if crstl_has_builtin(__builtin_strlen) || (defined(CRSTL_MSVC_VERSION) && CRSTL_MSVC_VERSION >= CRSTL_MSVC_2019_168)
 #define CRSTL_BUILTIN_STRLEN
 #endif
 
