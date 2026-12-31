@@ -31,7 +31,7 @@ crstl_module_export namespace crstl
 
 		crstl_constexpr14 basic_string_view() crstl_noexcept : m_data(nullptr), m_length(0) {}
 
-		crstl_constexpr14 basic_string_view(const_pointer ptr) crstl_noexcept : m_data(ptr), m_length(string_length(ptr)) {}
+		crstl_constexpr14 basic_string_view(const_pointer ptr) crstl_noexcept : m_data(ptr), m_length(crstl::string_length(ptr)) {}
 
 		crstl_constexpr14 basic_string_view(const_pointer ptr, size_type size) : m_data(ptr), m_length(size) {}
 

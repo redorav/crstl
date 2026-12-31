@@ -6,12 +6,12 @@
 
 #include "crstl/crstldef.h"
 
-#if !defined(CRSTL_COMPILER_MSVC) && !defined(CRSTL_COMPILER_GCC)
-	#define CRSTL_BUILTIN_WCSLEN
+#if defined(crstl_has_builtin) && crstl_has_builtin(__builtin_wcslen)
+#define CRSTL_BUILTIN_WCSLEN
 #endif
 
-#if !defined(CRSTL_COMPILER_MSVC)
-	#define CRSTL_BUILTIN_STRLEN
+#if defined(crstl_has_builtin) && crstl_has_builtin(__builtin_strlen)
+#define CRSTL_BUILTIN_STRLEN
 #endif
 
 extern "C"
@@ -27,23 +27,29 @@ extern "C"
 
 crstl_module_export namespace crstl
 {
+#if defined(CRSTL_BUILTIN_STRLEN)
+	inline crstl_constexpr size_t string_length(const char* str) crstl_noexcept
+	{
+		return __builtin_strlen(str);
+	}
+#else
 	inline size_t string_length(const char* str) crstl_noexcept
 	{
-#if defined(CRSTL_BUILTIN_STRLEN)
-		return __builtin_strlen(str);
-#else
 		return strlen(str);
-#endif
 	}
+#endif
 
+#if defined(CRSTL_BUILTIN_WCSLEN)
+	inline crstl_constexpr size_t string_length(const wchar_t* str) crstl_noexcept
+	{
+		return __builtin_wcslen(str);
+	}
+#else
 	inline size_t string_length(const wchar_t* str) crstl_noexcept
 	{
-#if defined(CRSTL_BUILTIN_WCSLEN)
-		return __builtin_wcslen(str);
-#else
 		return wcslen(str);
-#endif
 	}
+#endif
 
 	inline size_t string_length(const char8_t* str) crstl_noexcept
 	{
