@@ -44,25 +44,25 @@ crstl_module_export namespace crstl
 		// Return ticks as seconds
 		double seconds() const
 		{
-			return (double)m_ticks * timer_globals<int64_t>::TicksToSeconds;
+			return (double)m_ticks * timer_globals<double>::TicksToSeconds;
 		}
 
 		// Return ticks as milliseconds
 		double milliseconds() const
 		{
-			return (double)m_ticks * 1000.0 * timer_globals<int64_t>::TicksToSeconds;
+			return (double)m_ticks * 1000.0 * timer_globals<double>::TicksToSeconds;
 		}
 
 		// Return ticks as microseconds
 		double microseconds() const
 		{
-			return (double)m_ticks * 1000000.0 * timer_globals<int64_t>::TicksToSeconds;
+			return (double)m_ticks * 1000000.0 * timer_globals<double>::TicksToSeconds;
 		}
 
 		// Return number of ticks per second
 		double ticks_per_second() const
 		{
-			return 1.0 / ((double)m_ticks * timer_globals<int64_t>::TicksToSeconds);
+			return 1.0 / ((double)m_ticks * timer_globals<double>::TicksToSeconds);
 		}
 
 		inline time operator + (const time& other) const
