@@ -25,25 +25,30 @@
 
 extern "C"
 {
+	// Search the mask data from least significant bit (LSB) to the most significant bit (MSB) for a set bit (1)
 	unsigned char _BitScanForward(unsigned long* Index, unsigned long Mask);
 	unsigned char _BitScanForward64(unsigned long* Index, unsigned __int64 Mask);
 	unsigned char _BitScanReverse(unsigned long* Index, unsigned long Mask);
 	unsigned char _BitScanReverse64(unsigned long* Index, unsigned __int64 Mask);
 
+	// Rotate the input values to the left to the most significant bit (MSB) by a specified number of bit positions
 	unsigned char    _rotl8(unsigned char, unsigned char);
 	unsigned short   _rotl16(unsigned short, unsigned char);
 	unsigned int     _rotl(unsigned int, int);
 	unsigned __int64 _rotl64(unsigned __int64, int);
 
+	// Rotate the input values to the right to the least significant bit (LSB) by a specified number of bit positions
 	unsigned char    _rotr8(unsigned char, unsigned char);
 	unsigned short   _rotr16(unsigned short, unsigned char);
 	unsigned int     _rotr(unsigned int, int);
 	unsigned __int64 _rotr64(unsigned __int64, int);
 
+	// Reverses the order of bytes in an integer
 	unsigned short   _byteswap_ushort(unsigned short);
 	unsigned long    _byteswap_ulong(unsigned long);
 	unsigned __int64 _byteswap_uint64(unsigned __int64);
 
+	// Counts the number of 1 bits (population count) in a 16-, 32-, or 64-bit unsigned integer
 #if defined(CRSTL_ARCH_X86)
 	unsigned short __popcnt16(unsigned short);
 	unsigned int __popcnt(unsigned int);
@@ -133,65 +138,12 @@ namespace crstl
 
 crstl_module_export namespace crstl
 {
-	// Variation of Hacker's Delight, Figure 5-13
-	template<typename T>
-	crstl_nodiscard
-	crstl_constexpr14 int countl_zero_constexpr(const T x) crstl_noexcept
-	{
-		T current_half = x;
-
-		// Start by shifting half the bits
-		unsigned int current_shift_bits = bit_width<T>() >> 1;
-		unsigned int zero_count = 0;
-
-		while (current_shift_bits != 0)
-		{
-			T shifted_result = static_cast<T>(current_half >> current_shift_bits);
-			if (shifted_result == 0)
-			{
-				// Count the zeros we detected by shifting. Next time we'll shift less
-				zero_count += current_shift_bits;
-			}
-			else
-			{
-				// If the result was not 0, copy the shifted result and we'll start analyzing that
-				current_half = shifted_result;
-			}
-
-			// Take next shift
-			current_shift_bits >>= 1;
-		} 
-
-		return static_cast<int>(zero_count);
-	}
-
-	template<typename T>
-	crstl_nodiscard
-	crstl_constexpr14 int bit_width_constexpr(const T x) crstl_noexcept
-	{
-		return static_cast<int>(bit_width<T>() - crstl::countl_zero_constexpr(x));
-	}
-
-	template<size_t N>
-	crstl_nodiscard
-	crstl_constexpr int countl_zero() crstl_noexcept
-	{
-		return countl_zero_constexpr(N);
-	}
-
-	template<size_t N>
-	crstl_nodiscard
-	crstl_constexpr int bit_width() crstl_noexcept
-	{
-		return bit_width_constexpr(N);
-	}
-
 #if defined(CRSTL_COMPILER_MSVC)
 
 	namespace detail
 	{
 		template<typename T>
-		unsigned long bitscan_forward(const T x)
+		crstl_forceinline unsigned long bitscan_forward(const T x)
 		{
 			unsigned long index = 0;
 			crstl_constexpr_if(bit_width<T>() <= 32)
@@ -207,7 +159,7 @@ crstl_module_export namespace crstl
 		}
 
 		template<typename T>
-		unsigned long bitscan_reverse(const T x)
+		crstl_forceinline unsigned long bitscan_reverse(const T x)
 		{
 			unsigned long index = 0;
 			crstl_constexpr_if(bit_width<T>() <= 32)
@@ -224,36 +176,31 @@ crstl_module_export namespace crstl
 	};
 	
 	template<typename T>
-	crstl_nodiscard
-	inline unsigned int firstbitlow_nonzero(const T x)
+	crstl_nodiscard crstl_forceinline unsigned int firstbitlow_nonzero(const T x)
 	{
 		return detail::bitscan_forward(x);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int firstbitlow(const T x)
+	crstl_nodiscard crstl_forceinline  int firstbitlow(const T x)
 	{
 		return static_cast<int>(x != 0 ? firstbitlow_nonzero(x) : -1);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline unsigned int firstbithigh_nonzero(const T x)
+	crstl_nodiscard crstl_forceinline unsigned int firstbithigh_nonzero(const T x)
 	{
 		return detail::bitscan_reverse(x);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int firstbithigh(const T x)
+	crstl_nodiscard crstl_forceinline int firstbithigh(const T x)
 	{
 		return static_cast<int>(x != 0 ? firstbithigh_nonzero(x) : -1);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int countr_zero(const T x)
+	crstl_nodiscard crstl_forceinline int countr_zero(const T x)
 	{
 		crstl_constexpr const int digits = bit_width<T>();
 		unsigned long index = detail::bitscan_forward(x);
@@ -261,8 +208,7 @@ crstl_module_export namespace crstl
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int countl_zero(const T x)
+	crstl_nodiscard crstl_forceinline int countl_zero(const T x)
 	{
 		crstl_constexpr const int digits = bit_width<T>();
 		unsigned long index = detail::bitscan_reverse(x);
@@ -270,8 +216,7 @@ crstl_module_export namespace crstl
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int popcount(const T x)
+	crstl_nodiscard crstl_forceinline int popcount(const T x)
 	{
 #if defined(CRSTL_ARCH_ARM)
 		__n64 temp;
@@ -298,8 +243,9 @@ crstl_module_export namespace crstl
 
 	namespace detail
 	{
+		// Returns one plus the index of the least significant 1-bit of x, or if x is zero, returns zero
 		template<typename T>
-		int ffs(const T x)
+		crstl_forceinline int ffs(const T x)
 		{
 			crstl_constexpr_if(sizeof(T) <= sizeof(int))
 			{
@@ -315,8 +261,9 @@ crstl_module_export namespace crstl
 			}
 		}
 
+		// Returns the number of trailing 0-bits in x, starting at the least significant bit position. If x is 0, the result is undefined
 		template<typename T>
-		int ctz(const T x)
+		crstl_forceinline int ctz(const T x)
 		{
 			crstl_constexpr_if(sizeof(T) <= sizeof(unsigned int))
 			{
@@ -332,8 +279,9 @@ crstl_module_export namespace crstl
 			}
 		}
 
+		// Returns the number of leading 0-bits in x, starting at the most significant bit position. If x is 0, the result is undefined
 		template<typename T>
-		int clz(const T x)
+		crstl_forceinline int clz(const T x)
 		{
 			crstl_constexpr_if(sizeof(T) <= sizeof(unsigned int))
 			{
@@ -349,8 +297,9 @@ crstl_module_export namespace crstl
 			}
 		}
 
+		// Returns the number of 1-bits in x
 		template<typename T>
-		int popcount(const T x)
+		crstl_forceinline int popcount(const T x)
 		{
 			crstl_constexpr_if(sizeof(T) <= sizeof(unsigned int))
 			{
@@ -368,47 +317,43 @@ crstl_module_export namespace crstl
 	};
 
 	template<typename T>
-	crstl_nodiscard
-	inline unsigned int firstbitlow_nonzero(const T x)
+	crstl_nodiscard crstl_forceinline unsigned int firstbitlow_nonzero(const T x)
 	{
-		return detail::ctz(x);
+		return detail::ffs(x) - 1;
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int firstbitlow(const T x)
+	crstl_nodiscard crstl_forceinline int firstbitlow(const T x)
 	{
-		return x != 0 ? firstbitlow_nonzero(x) : -1;
+		return firstbitlow_nonzero(x);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline unsigned int firstbithigh_nonzero(const T x)
+	crstl_nodiscard crstl_forceinline unsigned int firstbithigh_nonzero(const T x)
 	{
 		return (bit_width<T>() - 1) - detail::clz(x);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int firstbithigh(const T x)
+	crstl_nodiscard crstl_forceinline int firstbithigh(const T x)
 	{
 		return x != 0 ? firstbithigh_nonzero(x) : -1;
 	}
 
 	template<typename T>
-	inline int countr_zero(const T x)
+	crstl_nodiscard crstl_forceinline int countr_zero(const T x)
 	{
 		return x != 0 ? detail::ctz(x) : bit_width<T>();
 	}
 
 	template<typename T>
-	inline int countl_zero(const T x)
+	crstl_nodiscard crstl_forceinline int countl_zero(const T x)
 	{
 		return x != 0 ? detail::clz(x) : bit_width<T>();
 	}
 
 	template<typename T>
-	inline int popcount(const T x)
+	crstl_nodiscard crstl_forceinline int popcount(const T x)
 	{
 		return detail::popcount(x);
 	}
@@ -425,8 +370,7 @@ crstl_module_export namespace crstl
 	};
 
 	template<typename ToT, typename FromT>
-	crstl_nodiscard
-	crstl_constexpr inline ToT bit_cast(const FromT& x)
+	crstl_nodiscard crstl_constexpr crstl_forceinline ToT bit_cast(const FromT& x)
 	{
 		static_assert(sizeof(ToT) == sizeof(FromT), "Size must be equal");
 
@@ -438,22 +382,20 @@ crstl_module_export namespace crstl
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int countr_one(const T x)
+	crstl_nodiscard crstl_forceinline int countr_one(const T x)
 	{
-		return crstl::countr_zero(~x);
+		return crstl::countr_zero(T(~x));
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline int countl_one(const T x)
+	crstl_nodiscard crstl_forceinline int countl_one(const T x)
 	{
-		return crstl::countl_zero(~x);
+		// Cast to avoid integer promotion
+		return crstl::countl_zero(T(~x));
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline T rotl(const T x, int s)
+	crstl_nodiscard crstl_forceinline T rotl(const T x, int s)
 	{
 		crstl_constexpr const int digits = bit_width<T>();
 
@@ -476,8 +418,7 @@ crstl_module_export namespace crstl
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline T rotr(const T x, int s)
+	crstl_nodiscard crstl_forceinline T rotr(const T x, int s)
 	{
 		crstl_constexpr const int digits = bit_width<T>();
 
@@ -500,8 +441,7 @@ crstl_module_export namespace crstl
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	inline T byteswap(const T x)
+	crstl_nodiscard crstl_forceinline T byteswap(const T x)
 	{
 		crstl_constexpr const int digits = bit_width<T>();
 
@@ -525,22 +465,19 @@ crstl_module_export namespace crstl
 
 	// Functionally equivalent to has_single_bit but it's much clearer what we want to know
 	template<typename T>
-	crstl_nodiscard
-	crstl_constexpr inline bool is_pow2(const T x)
+	crstl_nodiscard crstl_constexpr crstl_forceinline bool is_pow2(const T x)
 	{
 		return x != 0 && (x & (x - 1)) == 0;
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	crstl_constexpr inline bool has_single_bit(const T x)
+	crstl_nodiscard crstl_constexpr crstl_forceinline bool has_single_bit(const T x)
 	{
 		return is_pow2(x);
 	}
 
 	template<typename T>
-	crstl_nodiscard
-	crstl_constexpr14 inline T bit_ceil(const T x) crstl_noexcept
+	crstl_nodiscard crstl_constexpr14 crstl_forceinline T bit_ceil(const T x) crstl_noexcept
 	{
 		if (x <= 1U)
 		{
@@ -552,8 +489,7 @@ crstl_module_export namespace crstl
 	}
 
 	template <typename T>
-	crstl_nodiscard
-	crstl_constexpr14 T bit_floor(const T x) crstl_noexcept
+	crstl_nodiscard crstl_constexpr14 crstl_forceinline T bit_floor(const T x) crstl_noexcept
 	{
 		if (x == 0)
 		{
@@ -565,8 +501,7 @@ crstl_module_export namespace crstl
 	}
 
 	template <typename T>
-	crstl_nodiscard
-	crstl_constexpr int bit_width(const T x) crstl_noexcept
+	crstl_nodiscard crstl_constexpr crstl_forceinline int bit_width(const T x) crstl_noexcept
 	{
 		return static_cast<int>(bit_width<T>() - crstl::countl_zero(x));
 	}
