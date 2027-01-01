@@ -34,8 +34,8 @@ isMacBuild          = _ACTION == 'xcode4'
 isLinuxBuild        = _ACTION == 'gmake'
 isVisualStudioBuild = string.find(_ACTION, "vs") ~= nil
 
-supportsARMBuild = isVisualStudioBuild and (_ACTION >= "vs2017")
-supportsModules = isVisualStudioBuild and _ACTION >= 'vs2022'
+supportsARMBuild = isVisualStudioBuild and (_ACTION >= 'vs2017')
+supportsModules = isVisualStudioBuild and (_ACTION >= 'vs2022')
 
 cppDefaultDialect = 'C++11'
 
@@ -48,12 +48,7 @@ workspace('crstl')
 	configurations { 'Debug', 'Release' }
 	location (Workspace)
 	warnings('extra')
-
-	filter('toolset:msc*')
-		flags
-		{
-			'multiprocessorcompile',
-		}
+	multiprocessorcompile('on')
 		
 	filter {}
 	
@@ -65,6 +60,14 @@ workspace('crstl')
 	vectorextensions ('sse4.1')
 	cppdialect(cppDefaultDialect)
 	fatalwarnings { 'all' }
+	
+	filter { 'toolset:msc' }
+		fatalwarnings { '4668' } -- A symbol that was not defined was used with a preprocessor directive
+	
+	filter { 'toolset:clang' }
+		fatalwarnings { 'undef' } -- error : 'DEFINE' is not defined, evaluates to 0 [-Werror,-Wundef]
+
+	filter {}
 	
 	if(isMacBuild) then
 	
@@ -150,7 +153,7 @@ workspace('crstl')
 		elseif(_ACTION == 'vs2017') then
 			llvmToolset = 'msc-llvm';
 		else
-			llvmToolset = 'msc-clangcl';
+			llvmToolset = 'clang';
 		end
 		
 		startproject(UnitTestProject)
@@ -218,16 +221,16 @@ workspace('crstl')
 			
 			-- Make sure all files are copied to the same folder, without splitting by project
 			-- This works for both remote and WSL projects
-			remoterootdir("~/projects/crstl")
-			remoteprojectrelativedir("")
-			remoteprojectdir("$(RemoteRootDir)")
-			remotedeploydir("$(RemoteRootDir)")
+			remoterootdir('~/projects/crstl')
+			remoteprojectrelativedir('')
+			remoteprojectdir('$(RemoteRootDir)')
+			remotedeploydir('$(RemoteRootDir)')
 			
 		filter { 'platforms:'..PlatformWSL64GCC}
-			toolset('gcc')
+			toolset('gcc-wsl2')
 			
 		filter { 'platforms:'..PlatformWSL64Clang}
-			toolset('clang')
+			toolset('clang-wsl2')
 			
 		filter{}
 	end
@@ -241,6 +244,16 @@ workspace('crstl')
 		defines { 'NDEBUG' }
 		inlining('auto')
 		optimize('speed')
+	
+	filter {}
+		
+	filter { "toolset:msc*" }
+		fatalwarnings { "4668" }
+	
+	filter { "toolset:clang*" }
+		fatalwarnings { "undef" }
+
+	filter {}
 	
 project (UnitTestProject)
 	kind('consoleapp')
