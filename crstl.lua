@@ -86,7 +86,7 @@ workspace('crstl')
 			cppdialect ('c++11')
 			
 		filter { 'platforms:'..PlatformOSX64Cpp14 }
-			buildoptions { '-std=c++14' }
+			cppdialect ('c++14')
 			
 	elseif(isLinuxBuild) then
 	
