@@ -165,29 +165,32 @@ crstl_module_export namespace crstl
 			return *this;
 		}
 
-		template<typename Function>
-		crstl_forceinline void for_each(const Function& function) const
+		//-------------------
+		// Accessor Functions
+		//-------------------
+
+		bit_reference get(size_t i)
 		{
-			for (size_t w = 0; w < kWordCount; ++w)
-			{
-				word_type word = m_data[w];
+			crstl_assert(i < kBitCount);
+			return bit_reference(m_data[i >> kBitsPerWordShift], (i & kBitsPerWordMask));
+		}
 
-				size_t base = kBitsPerWord * w;
+		bool get(size_t i) const
+		{
+			crstl_assert(i < kBitCount);
+			return (m_data[i >> kBitsPerWordShift] & ((word_type)1 << i)) != 0;
+		}
 
-				while (word != 0)
-				{
-					// Extract top bit
-					size_t word_index = crstl::firstbitlow_nonzero(word);
+		word_type& get_word(size_t i)
+		{
+			crstl_assert(i < kWordCount);
+			return m_data[i];
+		}
 
-					size_t index = base + word_index;
-
-					// Call function with the bit as an index
-					function(index);
-
-					// Turn off the bit
-					word &= (word - 1);
-				}
-			}
+		word_type get_word(size_t i) const
+		{
+			crstl_assert(i < kWordCount);
+			return m_data[i];
 		}
 
 		bool none() const
@@ -223,9 +226,16 @@ crstl_module_export namespace crstl
 			return *this;
 		}
 
+		// Number of bits
 		size_t size() const
 		{
 			return kBitCount;
+		}
+
+		// Number of words
+		size_t size_words() const
+		{
+			return kWordCount;
 		}
 
 		bool test(size_t i) const
