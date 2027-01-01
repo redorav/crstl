@@ -14,6 +14,15 @@
 	#include <arm_neon.h>
 #endif
 
+// Bit manipulation utilities
+//
+// Replacement for <bit>
+//
+// - firstbitlow/firstbithigh: we provide this function as a replacement for HLSL's functions of the same name with identical semantics. They are very similar to countr_zero and countl_zero, but because it's counting the
+//   number of zeroes, the semantics change when all of the bits are zero
+// - firstbitlow_nonzero/firstbithigh_nonzero: the spec says the underlying functions are allowed to return undefined values when x is 0. Due to that, we supply a performance-oriented _nonzero version, and a well-defined
+//   regular function that follows the HLSL spec (since the C++ standard doesn't have this function)
+
 extern "C"
 {
 	unsigned char _BitScanForward(unsigned long* Index, unsigned long Mask);
@@ -214,21 +223,32 @@ crstl_module_export namespace crstl
 		}
 	};
 	
+	template<typename T>
+	crstl_nodiscard
+	inline unsigned int firstbitlow_nonzero(const T x)
+	{
+		return detail::bitscan_forward(x);
+	}
 
 	template<typename T>
 	crstl_nodiscard
 	inline int firstbitlow(const T x)
 	{
-		unsigned long index = detail::bitscan_forward(x);
-		return static_cast<int>(x != 0 ? index : -1);
+		return static_cast<int>(x != 0 ? firstbitlow_nonzero(x) : -1);
+	}
+
+	template<typename T>
+	crstl_nodiscard
+	inline unsigned int firstbithigh_nonzero(const T x)
+	{
+		return detail::bitscan_reverse(x);
 	}
 
 	template<typename T>
 	crstl_nodiscard
 	inline int firstbithigh(const T x)
 	{
-		unsigned long index = detail::bitscan_reverse(x);
-		return static_cast<int>(x != 0 ? index : -1);
+		return static_cast<int>(x != 0 ? firstbithigh_nonzero(x) : -1);
 	}
 
 	template<typename T>
@@ -348,15 +368,31 @@ crstl_module_export namespace crstl
 	};
 
 	template<typename T>
-	inline int firstbitlow(const T x)
+	crstl_nodiscard
+	inline unsigned int firstbitlow_nonzero(const T x)
 	{
-		return x != 0 ? detail::ctz(x) : -1;
+		return detail::ctz(x);
 	}
 
 	template<typename T>
+	crstl_nodiscard
+	inline int firstbitlow(const T x)
+	{
+		return x != 0 ? firstbitlow_nonzero(x) : -1;
+	}
+
+	template<typename T>
+	crstl_nodiscard
+	inline unsigned int firstbithigh_nonzero(const T x)
+	{
+		return (bit_width<T>() - 1) - detail::clz(x);
+	}
+
+	template<typename T>
+	crstl_nodiscard
 	inline int firstbithigh(const T x)
 	{
-		return x != 0 ? (bit_width<T>() - 1) - detail::clz(x) : -1;
+		return x != 0 ? firstbithigh_nonzero(x) : -1;
 	}
 
 	template<typename T>

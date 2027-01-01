@@ -144,6 +144,8 @@ crstl_module_export namespace crstl
 				m_data[w] = ~m_data[w];
 			}
 
+			trim();
+
 			return *this;
 		}
 
@@ -161,6 +163,31 @@ crstl_module_export namespace crstl
 			}
 
 			return *this;
+		}
+
+		template<typename Function>
+		crstl_forceinline void for_each(const Function& function) const
+		{
+			for (size_t w = 0; w < kWordCount; ++w)
+			{
+				word_type word = m_data[w];
+
+				size_t base = kBitsPerWord * w;
+
+				while (word != 0)
+				{
+					// Extract top bit
+					size_t word_index = crstl::firstbitlow_nonzero(word);
+
+					size_t index = base + word_index;
+
+					// Call function with the bit as an index
+					function(index);
+
+					// Turn off the bit
+					word &= (word - 1);
+				}
+			}
 		}
 
 		bool none() const
