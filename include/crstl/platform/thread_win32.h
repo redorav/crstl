@@ -66,6 +66,9 @@ extern "C"
 #define CRSTL_EXCEPTION_CONTINUE_SEARCH      0
 #define CRSTL_EXCEPTION_CONTINUE_EXECUTION (-1)
 
+// Copied from _WIN32_WINNT_WIN10. Older versions aren't guaranteed to have the value
+#define CRSTL_WIN32_WINNT_WIN10 0x0A00
+
 crstl_module_export namespace crstl
 {
 	#pragma pack(push,8)
@@ -100,7 +103,7 @@ crstl_module_export namespace crstl
 			}
 
 			// https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-set-a-thread-name-in-native-code?view=vs-2022
-			#if WINVER >= _WIN32_WINNT_WIN10
+			#if WINVER >= CRSTL_WIN32_WINNT_WIN10
 
 			HRESULT(*SetThreadDescriptionFunction)(HANDLE, PCWSTR) = union_cast<HRESULT(*)(HANDLE, PCWSTR)>(GetProcAddress(GetModuleHandleA("Kernel32.dll"), "SetThreadDescription"));
 
