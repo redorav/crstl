@@ -217,7 +217,6 @@ workspace('crstl')
 		filter { 'platforms:'..PlatformWSL64GCC..' or '..PlatformWSL64Clang}
 			system('linux')
 			architecture('x64')
-			toolchainversion('wsl2')
 			
 			-- Make sure all files are copied to the same folder, without splitting by project
 			-- This works for both remote and WSL projects
