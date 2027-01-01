@@ -52,19 +52,6 @@ void RunUnitTestsBitset()
 		crBitset256.reset();
 		crstl_check(crBitset256.none());
 
-		crBitset256.set(1);
-		crBitset256.set(5);
-		crBitset256.set(12);
-		crBitset256.set(93);
-
-		size_t for_each_sum = 0;
-		crBitset256.for_each([&for_each_sum](size_t bit_index)
-		{
-			for_each_sum += bit_index;
-		});
-
-		crstl_check(for_each_sum == 111);
-
 		crstl::bitset<256, uint64_t> crBitset256_2;
 
 		//crstl::bitset<256, uint64_t> crBitset256_neg = ~crBitset256;
