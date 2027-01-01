@@ -37,7 +37,7 @@ isVisualStudioBuild = string.find(_ACTION, "vs") ~= nil
 supportsARMBuild = isVisualStudioBuild and (_ACTION >= 'vs2017')
 supportsModules = isVisualStudioBuild and (_ACTION >= 'vs2022')
 
-cppDefaultDialect = 'C++11'
+cppDefaultDialect = 'c++11'
 
 -- Directories
 srcDir = 'unit_tests'
@@ -83,7 +83,7 @@ workspace('crstl')
 		}
 		
 		filter { 'platforms:'..PlatformOSX64Cpp11 }
-			buildoptions { '-std=c++11' }
+			cppdialect ('c++11')
 			
 		filter { 'platforms:'..PlatformOSX64Cpp14 }
 			buildoptions { '-std=c++14' }
@@ -97,19 +97,19 @@ workspace('crstl')
 
 		filter { 'platforms:'..PlatformLinux64_GCC_Cpp11 }
 			toolset('gcc')
-			buildoptions { '-std=c++11' }
+			cppdialect ('c++11')
 		
 		filter { 'platforms:'..PlatformLinux64_Clang_Cpp11 }
 			toolset('clang')
-			buildoptions { '-std=c++11' }
+			cppdialect ('c++11')
 			
 		filter { 'platforms:'..PlatformLinux64_GCC_Cpp14 }
 			toolset('gcc')
-			buildoptions { '-std=c++14' }
+			cppdialect ('c++14')
 		
 		filter { 'platforms:'..PlatformLinux64_Clang_Cpp14 }
 			toolset('clang')
-			buildoptions { '-std=c++14' }
+			cppdialect ('c++14')
 		
 	else
 	
@@ -166,7 +166,7 @@ workspace('crstl')
 			buildoptions { '/permissive-' }
 
 		filter { 'platforms:'..PlatformMSVC64Modules }
-			cppdialect('C++20')
+			cppdialect('c++20')
 			toolset('msc')
 			architecture('x64')
 			vectorextensions('sse4.1')
@@ -180,7 +180,7 @@ workspace('crstl')
 			buildoptions { '-Wno-unused-variable -mavx' }
 			
 		filter { 'platforms:'..PlatformLLVM64Modules }
-			cppdialect('C++20')
+			cppdialect('c++20')
 			toolset(llvmToolset)
 			architecture('x64')
 			vectorextensions('sse4.1')
