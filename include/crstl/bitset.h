@@ -13,6 +13,13 @@
 //
 // Functions like any or equality operators don't attempt to early out or the optimizer isn't able to unroll the common cases of 1 or 2 words
 // If we ever end up using really large bitset we can consider an alternative implementation based on the number of words
+//
+// - There are extra functions not present in the standard such as
+//   - find_first_zero(): returns the index of the first free zero in the bitset
+//   - find_first_one():  returns the index of the first free one in the bitset
+//   - get(i):       same as operator [i]
+//   - get_word(i):  gets the ith word from this bitset
+//   - size_words(): gets the number of words that this bitset is comprised of
 
 crstl_module_export namespace crstl
 {
@@ -23,17 +30,18 @@ crstl_module_export namespace crstl
 
 		typedef WordType word_type;
 
-		static const word_type kBitCount = BitCount;
-		static const word_type kBitsPerWord = sizeof(word_type) * 8;
-		static const word_type kBitsPerWordMask = kBitsPerWord - 1; // Used as modulo for words
-		static const word_type kBitsPerWordShift =                  // How many bits to shift for this word type
+		static const size_t kBitCount         = BitCount;
+		static const size_t kBitsPerWord      = sizeof(word_type) * 8;
+		static const size_t kBitsPerWordMask  = kBitsPerWord - 1; // Used as modulo for words
+		static const size_t kBitsPerWordShift =                   // How many bits to shift for this word type
 			(kBitsPerWord == 8) ? 3 :
 			(kBitsPerWord == 16) ? 4 :
 			(kBitsPerWord == 32) ? 5 :
 			(kBitsPerWord == 64) ? 6 : 7;
-		static const word_type kMaxWordValue = word_type(~word_type(0));                           // Maximum value of this word type
-		static const word_type kWordCount = (BitCount + kBitsPerWord - 1) / kBitsPerWord;          // How many words we need to store the number of bits
-		static const word_type kLastWordBits = kBitCount - (kWordCount - 1) * kBitsPerWord;        // How many bits in the last word
+		static const size_t kWordCount       = (BitCount + kBitsPerWord - 1) / kBitsPerWord;       // How many words we need to store the number of bits
+		static const size_t kLastWordBits    = kBitCount - (kWordCount - 1) * kBitsPerWord;        // How many bits in the last word
+
+		static const word_type kMaxWordValue    = word_type(~word_type(0));                        // Maximum value of this word type
 		static const word_type kLastWordBitMask = kMaxWordValue >> (kBitsPerWord - kLastWordBits); // Mask for those "leftover" bits in the last word
 
 		// Hold reference to a bit, so that we can do the [ ] operator
@@ -135,6 +143,45 @@ crstl_module_export namespace crstl
 			}
 
 			return n;
+		}
+
+		size_t find_first_one() const
+		{
+			for (size_t w = 0; w < kWordCount; ++w)
+			{
+				const word_type word = m_data[w];
+
+				if (word != 0)
+				{
+					const size_t index = w * kBitsPerWord + crstl::firstbitlow_nonzero(word);
+
+					// Handle the case where we've not got a number of bits not the multiple of the word size
+					return index < kBitCount ? index : size_t(-1);
+				}
+			}
+
+			// Return an invalid value if we never found a zero
+			return size_t(-1);
+		}
+
+		size_t find_first_zero() const
+		{
+			for (size_t w = 0; w < kWordCount; ++w)
+			{
+				const word_type negated_word = static_cast<word_type>(~m_data[w]);
+
+				if (negated_word != 0)
+				{
+					// Finding a set bit when we've negated the data is the same as finding a zero
+					const size_t index = w * kBitsPerWord + crstl::firstbitlow_nonzero(negated_word);
+
+					// Handle the case where we've not got a number of bits not the multiple of the word size
+					return index < kBitCount ? index : size_t(-1);
+				}
+			}
+
+			// Return an invalid value if we never found a zero
+			return size_t(-1);
 		}
 
 		bitset& flip()
