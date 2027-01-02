@@ -16,9 +16,9 @@
 //
 // - There are extra functions not present in the standard such as
 //   - find_first_zero(): returns the index of the first free zero in the bitset
-//   - find_first_one():  returns the index of the first free one in the bitset
-//   - get(i):       same as operator [i]
-//   - get_word(i):  gets the ith word from this bitset
+//   - find_first_one(): returns the index of the first free one in the bitset
+//   - get(i): same as operator [i]
+//   - get_word(i): gets the ith word from this bitset
 //   - size_words(): gets the number of words that this bitset is comprised of
 
 crstl_module_export namespace crstl
