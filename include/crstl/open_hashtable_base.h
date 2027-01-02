@@ -296,7 +296,7 @@ namespace crstl
 		}
 
 		template<typename KeyType>
-		crstl_constexpr14 size_t erase(KeyType&& key)
+		crstl_constexpr14 size_t erase(const KeyType& key)
 		{
 			if (has_valid_data())
 			{
